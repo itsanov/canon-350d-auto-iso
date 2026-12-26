@@ -4,7 +4,7 @@ The EOS 350D (Digital Rebel XT, Kiss Digital N) is an ancient Canon DSLR,
 released in 2005. It is over 20 years old.
 
 This firmware add-on has features that Canon left out of the 350D (ISO 3200,
-spot metering, longer bracketing, a timelapse, presets). It runs alongside
+spot metering, auto ISO, longer bracketing, a timelapse, presets). It runs alongside
 Canon's firmware - not replacing it.
 
 This github repository is an archive of firmware tweaks from an old forum thread, [350d boot from cf card](https://chdk.setepontos.com/d/4202-350d-boot-from-cf-card), developed by CHDK forum users circa 2009-2014.
@@ -120,7 +120,7 @@ start.
 
 ## Build Chain
 
-A build from a current toolchain hasn't been run on a camera yet. The
+A build from a current toolchain (GCC 15.2) has been run on one camera. The
 `350d` Makefile uses the GNU Arm Embedded toolchain (`arm-none-eabi`), and
 builds cleanly with GCC 13.2. On Debian or Ubuntu:
 
@@ -165,11 +165,55 @@ LEFT/RIGHT changes it. In the latest version they include:
   reduction
 - named presets stored on the card, and the shutter release count
 - auto ISO in Av, Tv, P and A-DEP while the shutter is half-pressed
-  ([how to use it](tools/autoiso/README.md))
+  (see [auto ISO](#auto-iso))
 - shortcuts from Canon's own menus (see `instructions and shortcuts.txt`)
 
 You choose the features, menu order, language and shortcut signal at
 build time in `user_settings.txt`.
+
+### auto ISO
+
+While you hold the shutter button half-pressed, the camera uses the lowest
+ISO that is enough, from 100 up to a maximum you choose:
+
+| Mode | What it aims for |
+|---|---|
+| Av, P, A-DEP | a shutter speed of 1/(1.6 × focal length) or faster |
+| Tv | the lens can open far enough for your shutter speed |
+| M and the basic modes | not used |
+
+To switch it on, go to `2:Auto ISO` on the INFO screen and choose Max 400,
+800, 1600 or 3200 with LEFT/RIGHT. It's off at first, and the choice is kept
+on the card.
+
+- It's worked out about four times a second, so it follows the light, the
+  zoom, your settings and exposure compensation. After you release the
+  button, your own ISO comes back.
+- The camera's ISO display keeps showing your own ISO. The photo's EXIF has
+  the one that was used.
+- In One Shot AF with evaluative metering, the camera locks the brightness
+  during the half-press. Use AI Servo if the ISO should follow the light.
+- AE lock (`*`) keeps the ISO as it is. Hold `*` for about 0.3 s, because a
+  shorter tap can be missed.
+- A-DEP often closes the aperture a lot, so indoors it soon reaches your
+  maximum.
+
+**How it works.** The exposure is worked out by the camera's second processor
+(the MPU), and the main processor isn't told the live values. The MPU's
+firmware has a debug monitor that can read and write its memory. `autoiso.c`
+opens it for less than 0.1 s at a time, reads the metered brightness,
+aperture, shutter speed and focal length, and sets the ISO there. Focusing
+and metering pause during each of these visits. The comment at the top of
+`autoiso.c` has the details, including how it leaves the monitor without the
+camera reloading its old settings.
+
+**Tested** on one camera with one f/2.8 lens at 55 mm, in all the modes above.
+Not tested: lenses whose widest aperture changes with the zoom, and flash.
+Because it writes to the MPU's memory while it runs, the warning at the top of
+this page applies here in particular.
+
+More details, the host test and the camera test are in
+[tools/autoiso/README.md](tools/autoiso/README.md).
 
 ### building
 
@@ -348,6 +392,7 @@ EOS 400D (Digital Rebel XTi), done by others on the same forum in 2008–2009:
 - **peabody:** analysis of the boot-flag tools, and bootflg2
 - **zestoi:** presets, and the ports of cyrustam's features
 - **gezus:** the 2014 builds
+- **Ivaylo Tsanov:** auto ISO
 - **Max** of max-fun.de: kept a copy of cyrustam's binary in his
   `chdkEOS350.zip` bundle
 - **Christian Ege:** a 2024
