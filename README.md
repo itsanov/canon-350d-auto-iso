@@ -164,6 +164,8 @@ LEFT/RIGHT changes it. In the latest version they include:
 - Set 3 picture parameters, image quality, B/W, and long-exposure noise
   reduction
 - named presets stored on the card, and the shutter release count
+- auto ISO in Av, Tv, P and A-DEP while the shutter is half-pressed
+  ([how to use it](tools/autoiso/README.md))
 - shortcuts from Canon's own menus (see `instructions and shortcuts.txt`)
 
 You choose the features, menu order, language and shortcut signal at

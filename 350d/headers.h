@@ -31,6 +31,7 @@ extern int FIO_ReadFile(int f, char* buffer, long size);
 extern int FIO_WriteFile(int f, void* buf, long size);
 extern int FIO_SeekFile(int f, long offset, int whence);
 extern int FIO_CloseFile(int f);
+extern int FIO_CreateDirectory(const char* name);
 
 extern void tickAnnounce(void);
 extern void tickSet(unsigned long ticks);

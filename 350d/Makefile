@@ -40,18 +40,23 @@ release: $(name).BIN
 
 # link.script is a prerequisite so that editing it relinks, but it reaches
 # ld only through -T: current ld rejects a script given twice.
-$(name).arm.elf:entry.o entry_subs.o gui.o init.o main.o link.script
+$(name).arm.elf:entry.o entry_subs.o gui.o init.o main.o autoiso.o link.script
 	$(CC) $(CFLAGS) -Wl,-T,link.script -o$@ $(filter %.o,$^)
 
 entry.o:entry.S
 
 gui.o:gui.S
 
-main.o:main.c
+main.o:main.c autoiso.h user_settings.txt
+
+# Built for size. GCC must not turn its loops into memcpy or memset, which
+# the add-on doesn't have.
+autoiso.o:autoiso.c autoiso.h headers.h
+autoiso.o: CFLAGS += -Os -fno-tree-loop-distribute-patterns
 
 init.o:init.c
 
-entry_subs.o: entry_subs.S
+entry_subs.o: entry_subs.S funclist.txt
 
 
 clean:
